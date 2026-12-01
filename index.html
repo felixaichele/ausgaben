@@ -55,6 +55,15 @@
     </div>
   </form>
 
+  <section class="card" id="prev" hidden>
+    <h2>Vormonat <span class="sub" id="prevMonth"></span></h2>
+    <div class="small muted" id="prevInfo"></div>
+    <div class="btn-row">
+      <button class="btn small" type="button" id="prevXlsx">Excel herunterladen</button>
+      <button class="btn small" type="button" id="prevCsv">CSV herunterladen</button>
+    </div>
+  </section>
+
   <section class="card">
     <h2 id="listhead">Diesen Monat</h2>
     <div id="totals" class="small muted" style="margin:-4px 0 6px"></div>
@@ -127,8 +136,26 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  const prevYm = () => App.prevMonth(monthOf(todayISO()));
+  $('#prevXlsx').onclick = () => { const p = prevYm(); App.download(`ausgaben-${p}.xlsx`, App.xlsx(p)); App.markExported(p); renderPrev(); };
+  $('#prevCsv').onclick = () => { const p = prevYm(); App.download(`ausgaben-${p}.csv`, App.csv(p)); App.markExported(p); renderPrev(); };
+  function renderPrev() {
+    const p = prevYm(), s = App.summary(p), box = $('#prev');
+    box.hidden = !s.list.length;
+    if (!s.list.length) return;
+    const done = App.settings.lastExport[p];
+    $('#prevMonth').textContent = monthLabel(p);
+    $('#prevInfo').replaceChildren(
+      `${s.list.length} Einträge · Ausgaben ${eur(s.variabelReal)} · Einnahmen ${eur(s.einnahmen)}. `,
+      el('br'),
+      `Bleibt gespeichert bis ${App.lastDayLabel(monthOf(todayISO()))}, danach automatisch gelöscht. `,
+      done ? el('span', { style: 'color:var(--good)' }, '✓ heruntergeladen') : el('b', { style: 'color:var(--critical)' }, 'Noch nicht heruntergeladen.'));
+  }
+
   function render() {
+    renderPrev();
     const ym = monthOf(todayISO());
+    date.min = App.prevMonth(ym) + '-01';
     const s = App.summary(ym);
     $('#listhead').textContent = monthLabel(ym);
     $('#totals').textContent = `${s.list.length} Einträge · Ausgaben ${eur(s.variabelReal)} · Einnahmen ${eur(s.einnahmen)}`;

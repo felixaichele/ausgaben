@@ -65,14 +65,15 @@
         <div class="small muted" style="margin:4px 0 8px">Neues Monatsblatt anlegen, Zelle <b>C2</b> anklicken und einfügen. Die Einträge landen in den Spalten C–N (Kochen, Essen bestellt, BIBI, Sonstiges, Einnahmen), Rücklagen-Käufe ohne Wert in „real – RL“.</div>
         <div class="btn-row">
           <button class="btn small" id="copy">Für Excel kopieren</button>
+          <button class="btn small" id="dlxlsx">Excel herunterladen</button>
           <button class="btn small" id="dlcsv">CSV herunterladen</button>
         </div>
         <div class="small" id="overflow" style="color:var(--critical);margin-top:6px" hidden></div>
       </li>
       <li id="st2">
-        <b>Monat leeren.</b>
-        <div class="small muted" style="margin:4px 0 8px">Erst möglich, nachdem du kopiert oder heruntergeladen hast.</div>
-        <button class="btn small danger" id="clear" disabled>Einträge dieses Monats löschen</button>
+        <b>Automatisch aufgeräumt.</b>
+        <div class="small muted" style="margin:4px 0 8px" id="retention"></div>
+        <button class="btn small danger" id="clear" disabled>Jetzt schon löschen</button>
       </li>
     </ol>
   </section>
@@ -326,6 +327,10 @@
     const exported = !!App.settings.lastExport[ym];
     $('#st1').classList.toggle('done', exported);
     $('#clear').disabled = !exported || !s.list.length;
+    const cur = monthOf(todayISO());
+    $('#retention').textContent = ym === cur
+      ? `Zum Monatswechsel startet der neue Monat bei null. ${monthLabel(ym)} bleibt dann noch bis Ende des Folgemonats gespeichert und herunterladbar.`
+      : `${monthLabel(ym)} bleibt bis ${App.lastDayLabel(cur)} gespeichert und wird danach automatisch gelöscht.`;
     const blk = App.excelBlock(ym);
     const of = $('#overflow');
     of.hidden = !blk.overflow;
@@ -336,6 +341,11 @@
     if (!blk.rows) { App.toast('Keine Einträge in diesem Monat'); return; }
     if (await App.copyText(blk.text)) { App.markExported(ym); App.toast(`${blk.rows} Zeilen kopiert – in Excel bei C2 einfügen`); render(); }
     else App.toast('Kopieren nicht möglich – bitte CSV nutzen');
+  };
+  $('#dlxlsx').onclick = () => {
+    if (!App.entriesOf(ym).length) { App.toast('Keine Einträge in diesem Monat'); return; }
+    App.download(`ausgaben-${ym}.xlsx`, App.xlsx(ym));
+    App.markExported(ym); render();
   };
   $('#dlcsv').onclick = () => {
     App.download(`ausgaben-${ym}.csv`, App.csv(ym));

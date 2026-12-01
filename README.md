@@ -18,11 +18,18 @@ Danach immer über das Icon öffnen. Die Einträge werden in genau dieser App au
 - **Übersicht:** Kennzahlen, Budgets, Monatsverlauf, Ausgaben pro Tag, größte Posten.
 - **Einstellungen** (unten in der Übersicht): Grundkosten, Budgets, Essen-Ziel pro Tag.
 
-## Monatsabschluss
+## Monatswechsel & Aufbewahrung
 
-1. In der Übersicht **„Für Excel kopieren“** tippen (oder am Laptop die CSV herunterladen).
-2. In der Excel-Kostenkontrolle das neue Monatsblatt öffnen, **Zelle C2** anklicken und einfügen. Die Werte landen in den Spalten C–N.
-3. Danach **„Einträge dieses Monats löschen“** – erst dann aktiv, wenn exportiert wurde.
+- Zum **Monatswechsel** startet der neue Monat automatisch bei null.
+- Der **Vormonat** bleibt bis zum **Ende des laufenden Monats** gespeichert. Auf der Seite „Eintragen“ erscheint dafür eine Karte mit **„Excel herunterladen“** (.xlsx mit Einträgen + Übersicht) und **„CSV herunterladen“**. Solange noch nicht heruntergeladen wurde, steht dort ein roter Hinweis.
+- Danach wird der Vormonat **automatisch gelöscht** (bei eingerichtetem GitHub-Abgleich vorher als `archiv/JJJJ-MM.csv` gesichert).
+- Beispiel: Die November-Einträge sind ab 1. Dezember nicht mehr in der Liste, aber bis 31. Dezember herunterladbar und am 1. Januar weg.
+
+### Übertrag in die Excel-Kostenkontrolle
+
+1. In der Übersicht den Monat wählen und **„Für Excel kopieren“** tippen.
+2. Im Monatsblatt **Zelle C2** anklicken und einfügen. Die Werte landen in den Spalten C–N.
+3. Optional **„Jetzt schon löschen“**, sonst räumt die App von selbst auf.
 
 ## Datensicherung
 
